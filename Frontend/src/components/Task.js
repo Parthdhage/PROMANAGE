@@ -7,38 +7,12 @@ import DropdownMenu from "./DropdownMenu";
 // import TaskModal from "./TaskModal";
 import { useParams, useNavigate } from "react-router";
 import ProjectDropdown from "./ProjectDropdown"
-import axios from "axios";
+import axios from '../api';
 import toast from "react-hot-toast";
 import TaskModal from "./TaskModal";
 
 
 function Task() {
-
-    // const itemsFromBackend = [
-    //     { _id: uuid(), content: "First task" },
-    //     { _id: uuid(), content: "Second task" },
-    //     { _id: uuid(), content: "Third task" },
-    //     { _id: uuid(), content: "Forth task" }
-    // ];
-
-    // const columnsFromBackend = {
-    //     [uuid()]: {
-    //         name: "Requested",
-    //         items: []
-    //     },
-    //     [uuid()]: {
-    //         name: "To do",
-    //         items: []
-    //     },
-    //     [uuid()]: {
-    //         name: "In Progress",
-    //         items: []
-    //     },
-    //     [uuid()]: {
-    //         name: "Done",
-    //         items: []
-    //     }
-    // };
 
     const onDragEnd = (result, columns, setColumns) => {
         if (!result.destination) return;
@@ -101,7 +75,6 @@ function Task() {
 
     const [isAddTaskModalOpen, setAddTaskModal] = useState(false);
 
-    // const [columns, setColumns] = useState(columnsFromBackend);
     const [columns, setColumns] = useState({});
     const [isRenderChange, setRenderChange] = useState(false);
     const [isTaskOpen, setTaskOpen] = useState(false);
@@ -112,7 +85,7 @@ function Task() {
 
     useEffect(() => {
         if (!isAddTaskModalOpen || isRenderChange) {
-            axios.get(`http://localhost:9000/project/${projectId}`)
+            axios.get(`/project/${projectId}`)
                 .then((res) => {
                     setTitle(res.data[0].title)
                     setColumns({
@@ -149,16 +122,17 @@ function Task() {
     }, [projectId, isAddTaskModalOpen, isRenderChange]);
 
     const updateTodo = (data) => {
-        axios.put(`http://localhost:9000/project/${projectId}/todo`, data)
+        axios.put(`/project/${projectId}/todo`, data)
             .then((res) => {
             }).catch((error) => {
-                toast.error('Something went wrong')
+                toast.error('Could not save the move. Reloading the saved board.');
+                setRenderChange(true);
             })
     }
 
     const handleDelete = (e, taskId) => {
         e.stopPropagation();
-        axios.delete(`http://localhost:9000/project/${projectId}/task/${taskId}`)
+        axios.delete(`/project/${projectId}/task/${taskId}`)
             .then((res) => {
                 toast.success('Task is deleted')
                 setRenderChange(true)

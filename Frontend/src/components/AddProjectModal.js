@@ -2,7 +2,7 @@ import React, { Fragment, memo, useEffect, useState } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import BtnPrimary from './BtnPrimary'
 import BtnSecondary from './BtnSecondary'
-import axios from "axios"
+import axios, { errorMessage } from '../api';
 import toast from 'react-hot-toast'
 
 const AddProjectModal = ({ isModalOpen, closeModal, edit = false, id = null }) => {
@@ -12,7 +12,7 @@ const AddProjectModal = ({ isModalOpen, closeModal, edit = false, id = null }) =
 
     useEffect(() => {
         if (edit && isModalOpen) {
-            axios.get(`http://localhost:9000/project/${id}`)
+            axios.get(`/project/${id}`)
                 .then((res) => {
                     setTitle(res.data[0].title)
                     setDesc(res.data[0].description)
@@ -21,13 +21,13 @@ const AddProjectModal = ({ isModalOpen, closeModal, edit = false, id = null }) =
                     toast.error('Something went wrong')
                 })
         }
-    }, [isModalOpen]);
+    }, [isModalOpen, edit, id]);
 
 
     const handleSubmit = (e) => {
         e.preventDefault()
         if (!edit) {
-            axios.post('http://localhost:9000/project/', { title, description: desc })
+            axios.post('/project/', { title, description: desc })
                 .then((res) => {
                     closeModal()
                     const customEvent = new CustomEvent('projectUpdate', { detail: { ...res.data } });
@@ -37,14 +37,10 @@ const AddProjectModal = ({ isModalOpen, closeModal, edit = false, id = null }) =
                     setDesc('')
                 })
                 .catch((error) => {
-                    if (error.response.status === 422) {
-                        toast.error(error.response.data.details[0].message)
-                    } else {
-                        toast.error('Something went wrong')
-                    }
+                    toast.error(errorMessage(error))
                 })
         } else {
-            axios.put(`http://localhost:9000/project/${id}`, { title, description: desc })
+            axios.put(`/project/${id}`, { title, description: desc })
                 .then((res) => {
                     closeModal()
                     const customEvent = new CustomEvent('projectUpdate', { detail: { ...res.data } });
@@ -54,11 +50,7 @@ const AddProjectModal = ({ isModalOpen, closeModal, edit = false, id = null }) =
                     setDesc('')
                 })
                 .catch((error) => {
-                    if (error.response.status === 422) {
-                        toast.error(error.response.data.details[0].message)
-                    } else {
-                        toast.error('Something went wrong')
-                    }
+                    toast.error(errorMessage(error))
                 })
         }
 

@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 // import Attachment from '../image/attachment.jpg'
-import axios from 'axios'
+import axios from '../api';
 import toast from 'react-hot-toast'
 
 
@@ -19,7 +19,7 @@ const TaskModal = ({ isOpen, setIsOpen, id }) => {
 
     useEffect(() => {
         if (isOpen) {
-            axios.get(`http://localhost:9000/project/${id.projectId}/task/${id.id}`)
+            axios.get(`/project/${id.projectId}/task/${id.id}`)
                 .then((data) => {
                     setTaskData({ ...data.data[0].task[0] });
                     // console.log(taskData);
@@ -28,7 +28,7 @@ const TaskModal = ({ isOpen, setIsOpen, id }) => {
                     toast.error('something went wrong')
                 })
         }
-    }, [isOpen]);
+    }, [isOpen, id.id, id.projectId]);
 
     return (
         <Transition appear show={isOpen} as={Fragment}>

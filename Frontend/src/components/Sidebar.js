@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import AddProjectModal from './AddProjectModal'
-import axios from 'axios'
+import axios from '../api';
 import { Link } from 'react-router-dom'
 // import toast from 'react-hot-toast'
 const Sidebar = () => {
@@ -8,8 +8,6 @@ const Sidebar = () => {
   const [isModalOpen, setModalState] = useState(false)
   const [projects, setProjects] = useState([])
   const [paramsWindow, setParamsWindow] = useState(window.location.pathname.slice(1))
-  useEffect(() => {
-  })
 
   const handleLocation = (e) => {
     setParamsWindow(new URL(e.currentTarget.href).pathname.slice(1))
@@ -24,7 +22,7 @@ const Sidebar = () => {
   }, [])
 
   const projectData = () => {
-    axios.get('http://localhost:9000/projects/')
+    axios.get('/projects/')
       .then((res) => {
         setProjects(res.data)
       })
@@ -32,11 +30,10 @@ const Sidebar = () => {
 
   useEffect(() => {
     projectData()
-    document.addEventListener('projectUpdate', ({ detail }) => {
-      projectData()
-    })
+    const refreshProjects = () => projectData();
+    document.addEventListener('projectUpdate', refreshProjects)
     return () => {
-      document.removeEventListener('projectUpdate', {}, false)
+      document.removeEventListener('projectUpdate', refreshProjects)
     }
   }, []);
 
