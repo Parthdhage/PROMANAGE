@@ -32,3 +32,5 @@ This is a single-user local learning project. The API binds to loopback and has 
 ## What changed
 
 Cancel controls no longer submit forms. API URLs are configurable. Invalid IDs and missing records have useful errors. Drag-and-drop saves one complete board and waits for MongoDB before reporting success. Startup waits for the database. Local configuration is ignored. See [change notes](docs/CHANGES.md) for an explanation you can demonstrate.
+
+Board saves use Mongoose optimistic concurrency to reject stale concurrent saves with HTTP 409; refresh before retrying. Duplicate named columns are rejected. The edit dialog reuses the existing form, and project deletion asks for confirmation. This remains a local single-user board; Internet deployment needs an authentication and project-ownership design.

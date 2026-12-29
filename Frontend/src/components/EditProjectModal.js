@@ -1,9 +1,5 @@
-import React from 'react'
+import AddProjectModal from './AddProjectModal';
 
-const EditProjectModal = () => {
-    return (
-        <div>EditProjectModal</div>
-    )
+export default function EditProjectModal(props) {
+    return <AddProjectModal {...props} edit={true} />;
 }
-
-export default EditProjectModal

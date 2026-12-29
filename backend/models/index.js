@@ -22,7 +22,7 @@ const project = new mongoose.Schema({
             updated_at: { type: Date, default: Date.now },
         }
     ]
-}, { timestamps: true })
+}, { timestamps: true, optimisticConcurrency: true })
 
 
 export default mongoose.model('Project', project);
