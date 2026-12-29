@@ -37,3 +37,18 @@ test('a failed save returns an error rather than success', async () => {
     const project = { task: tasks, save: async () => { throw new Error('Database unavailable'); } };
     assert.equal((await request({ findById: async () => project }, `/project/${projectId}/todo`, { done: { name: 'Done', items: [] } })).status, 500);
 });
+
+test('duplicate column names are rejected', async () => {
+    const tasks = []; tasks.id = () => null;
+    const project = { task: tasks, save: async () => assert.fail('must not save') };
+    const res = await request({ findById: async () => project }, '/project/'+projectId+'/todo', {
+        a: { name:'Done', items:[] }, b: { name:'Done', items:[] }
+    });
+    assert.equal(res.status, 422);
+});
+test('optimistic concurrency version conflict returns HTTP 409', async () => {
+    const tasks = []; tasks.id = () => null;
+    const project = { task: tasks, save: async () => { throw Object.assign(new Error('stale version'), {name:'VersionError'}); } };
+    const res = await request({ findById: async () => project }, '/project/'+projectId+'/todo', {a:{name:'Done',items:[]}});
+    assert.equal(res.status, 409);
+});
