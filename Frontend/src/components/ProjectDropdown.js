@@ -2,11 +2,12 @@ import React, { useState } from 'react'
 import { Popover } from '@headlessui/react'
 import axios from '../api';
 import toast from 'react-hot-toast'
-import AddProjectModal from './AddProjectModal'
+import EditProjectModal from './EditProjectModal'
 
 const ProjectDropdown = ({ id, navigate }) => {
     const [isModalOpen, setModalState] = useState(false)
     const handleDelete = async () => {
+        if (!window.confirm('Delete this project and all its tasks?')) return;
         try {
             const data = await axios.delete(`/project/${id}`)
             if (data.data.deletedCount > 0) {
@@ -62,7 +63,7 @@ const ProjectDropdown = ({ id, navigate }) => {
                     </div>
                 </Popover.Panel>
             </Popover>
-            <AddProjectModal isModalOpen={isModalOpen} closeModal={closeModal} edit={true} id={id} />
+            <EditProjectModal isModalOpen={isModalOpen} closeModal={closeModal} id={id} />
         </>
     )
 }

@@ -32,3 +32,9 @@ This is a single-user local learning project. The API binds to loopback and has 
 ## What changed
 
 Cancel controls no longer submit forms. API URLs are configurable. Invalid IDs and missing records have useful errors. Drag-and-drop saves one complete board and waits for MongoDB before reporting success. Startup waits for the database. Local configuration is ignored. See [change notes](docs/CHANGES.md) for an explanation you can demonstrate.
+
+Board saves use Mongoose optimistic concurrency to reject stale concurrent saves with HTTP 409; refresh before retrying. Duplicate named columns are rejected. The edit dialog reuses the existing form, and project deletion asks for confirmation. This remains a local single-user board; Internet deployment needs an authentication and project-ownership design.
+
+## No-backend portfolio demo
+
+On Vercel choose the `Frontend` root directory and Create React App preset. Its `vercel.json` enables `REACT_APP_DEMO_MODE=true` for the build. The existing project and task forms, drag-and-drop board and edit/delete actions use browser localStorage instead of the Express API. No MongoDB, account, external service or environment variables are needed for this demo. To try locally: `cd Frontend && REACT_APP_DEMO_MODE=true npm start` (on Windows set the variable in your shell first). Data stays in this browser, is not synchronized across devices, and may disappear when browser storage is cleared. Use synthetic data; this is not a collaborative production service. The original MongoDB-backed local mode remains the default outside the demo build.

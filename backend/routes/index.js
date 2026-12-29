@@ -90,7 +90,10 @@ export function createRouter(Model = Project) {
         const project = await findProject(req.params.id);
         const seen = new Set();
         const updates = [];
+        const stages = new Set();
         for (const column of Object.values(columns)) {
+            if (stages.has(column.name)) throw Object.assign(new Error('Duplicate board column'), { status: 422 });
+            stages.add(column.name);
             for (const [order, item] of column.items.entries()) {
                 if (seen.has(item._id)) throw Object.assign(new Error('Duplicate task in board'), { status: 422 });
                 seen.add(item._id);
@@ -107,8 +110,8 @@ export function createRouter(Model = Project) {
         res.json(updates.map(({ task, stage, order }) => ({ name: task._id, stage, order })));
     }));
     api.use((error, req, res, next) => {
-        const status = error.code === 11000 ? 409 : error.status || 500;
-        const message = error.code === 11000 ? 'Project title already exists' : status === 500 ? 'Could not save or load data' : error.message;
+        const status = error.code === 11000 || error.name === 'VersionError' ? 409 : error.status || 500;
+        const message = error.name === 'VersionError' ? 'Project changed during update; refresh and retry' : error.code === 11000 ? 'Project title already exists' : status === 500 ? 'Could not save or load data' : error.message;
         if (status === 500) console.error(error.message);
         res.status(status).json({ message });
     });
